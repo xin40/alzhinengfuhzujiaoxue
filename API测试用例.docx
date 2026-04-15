@@ -1,0 +1,612 @@
+# API测试用例文档
+
+## 1. 向ai_record表中添加记录
+
+**Postman 效果图：**
+
+**URL：** http://localhost:8080/ai/ask?userId=1&question=你好
+
+**处理逻辑：**
+1. **控制层接收请求**
+•控制层：AiController.java
+•接收请求的方法：askAi 方法，位于第18-23行
+•代码：
+```java
+@PostMapping("/ai/ask")
+public Result<String> askAi(@RequestParam Long userId,
+                          @RequestParam String question) {
+    String answer = aiService.askAi(userId, question);
+    return Result.success("AI响应成功", answer);
+}
+```
+
+2. **服务层处理逻辑**
+•服务层：AiService.java
+•被调用的方法：askAi 方法，位于第16-26行
+•核心代码：
+```java
+public String askAi(Long userId, String question) {
+    String aiAnswer = "【AI建议】请检查循环条件与变量初始化是否正确。";
+    AiRecord record = new AiRecord();
+    record.setUserId(userId);
+    record.setQuestion(question);
+    record.setAiAnswer(aiAnswer);
+    aiRecordMapper.insert(record);
+    return aiAnswer;
+}
+```
+
+3. **数据库访问层**
+•数据访问层：AiRecordMapper 接口
+•执行的操作：调用 insert 方法将记录插入到 ai_record 表中
+
+## 2. 用户登录
+
+**Postman 效果图：**
+
+**URL：** http://localhost:8080/login
+**请求体：**
+```json
+{
+  "username": "student1",
+  "password": "123456"
+}
+```
+
+**处理逻辑：**
+1. **控制层接收请求**
+•控制层：AuthController.java
+•接收请求的方法：login 方法，位于第20-27行
+•代码：
+```java
+@PostMapping("/login")
+public Result<User> login(@RequestBody LoginRequest request) {
+    User user = userService.login(request.getUsername(), request.getPassword());
+    if (user == null) {
+        return new Result<>(401, "用户名或密码错误", null);
+    }
+    return Result.success("登录成功", user);
+}
+```
+
+2. **服务层处理逻辑**
+•服务层：UserService.java
+•被调用的方法：login 方法
+•核心代码：根据用户名和密码查询用户
+
+3. **数据库访问层**
+•数据访问层：UserMapper 接口
+•执行的操作：调用查询方法根据用户名和密码获取用户
+
+## 3. 添加代码记录
+
+**Postman 效果图：**
+
+**URL：** http://localhost:8080/codeRecord/add
+**请求体：**
+```json
+{
+  "userId": 1,
+  "code": "public class Test { public static void main(String[] args) { System.out.println(\"Hello\"); } }",
+  "language": "java"
+}
+```
+
+**处理逻辑：**
+1. **控制层接收请求**
+•控制层：CodeRecordController.java
+•接收请求的方法：add 方法，位于第19-23行
+•代码：
+```java
+@PostMapping("/codeRecord/add")
+public Result<String> add(@RequestBody CodeRecord codeRecord) {
+    codeRecordService.save(codeRecord);
+    return Result.success("代码记录添加成功", null);
+}
+```
+
+2. **服务层处理逻辑**
+•服务层：CodeRecordService.java
+•被调用的方法：save 方法
+•核心代码：保存代码记录到数据库
+
+3. **数据库访问层**
+•数据访问层：CodeRecordMapper 接口
+•执行的操作：调用 insert 方法将记录插入到 code_record 表中
+
+## 4. 删除代码记录
+
+**Postman 效果图：**
+
+**URL：** http://localhost:8080/codeRecord/delete?id=1
+
+**处理逻辑：**
+1. **控制层接收请求**
+•控制层：CodeRecordController.java
+•接收请求的方法：delete 方法，位于第25-29行
+•代码：
+```java
+@GetMapping("/codeRecord/delete")
+public Result<String> delete(@RequestParam long id) {
+    codeRecordService.removeById(id);
+    return Result.success("代码记录删除成功", null);
+}
+```
+
+2. **服务层处理逻辑**
+•服务层：CodeRecordService.java
+•被调用的方法：removeById 方法
+•核心代码：根据ID删除代码记录
+
+3. **数据库访问层**
+•数据访问层：CodeRecordMapper 接口
+•执行的操作：调用 deleteById 方法删除 code_record 表中的记录
+
+## 5. 更新代码记录
+
+**Postman 效果图：**
+
+**URL：** http://localhost:8080/codeRecord/update
+**请求体：**
+```json
+{
+  "id": 1,
+  "userId": 1,
+  "code": "public class Test { public static void main(String[] args) { System.out.println(\"Hello World\"); } }",
+  "language": "java"
+}
+```
+
+**处理逻辑：**
+1. **控制层接收请求**
+•控制层：CodeRecordController.java
+•接收请求的方法：update 方法，位于第31-35行
+•代码：
+```java
+@PostMapping("/codeRecord/update")
+public Result<String> update(@RequestBody CodeRecord codeRecord) {
+    codeRecordService.updateById(codeRecord);
+    return Result.success("代码记录更新成功", null);
+}
+```
+
+2. **服务层处理逻辑**
+•服务层：CodeRecordService.java
+•被调用的方法：updateById 方法
+•核心代码：根据ID更新代码记录
+
+3. **数据库访问层**
+•数据访问层：CodeRecordMapper 接口
+•执行的操作：调用 updateById 方法更新 code_record 表中的记录
+
+## 6. 根据ID获取代码记录
+
+**Postman 效果图：**
+
+**URL：** http://localhost:8080/codeRecord/getById?id=1
+
+**处理逻辑：**
+1. **控制层接收请求**
+•控制层：CodeRecordController.java
+•接收请求的方法：getById 方法，位于第37-41行
+•代码：
+```java
+@GetMapping("/codeRecord/getById")
+public Result<CodeRecord> getById(@RequestParam long id) {
+    CodeRecord codeRecord = codeRecordService.getById(id);
+    return Result.success("查询成功", codeRecord);
+}
+```
+
+2. **服务层处理逻辑**
+•服务层：CodeRecordService.java
+•被调用的方法：getById 方法
+•核心代码：根据ID获取代码记录
+
+3. **数据库访问层**
+•数据访问层：CodeRecordMapper 接口
+•执行的操作：调用 selectById 方法查询 code_record 表中的记录
+
+## 7. 获取所有代码记录
+
+**Postman 效果图：**
+
+**URL：** http://localhost:8080/codeRecord/list
+
+**处理逻辑：**
+1. **控制层接收请求**
+•控制层：CodeRecordController.java
+•接收请求的方法：list 方法，位于第43-47行
+•代码：
+```java
+@GetMapping("/codeRecord/list")
+public Result<List<CodeRecord>> list() {
+    List<CodeRecord> codeRecordList = codeRecordService.list();
+    return Result.success("查询成功", codeRecordList);
+}
+```
+
+2. **服务层处理逻辑**
+•服务层：CodeRecordService.java
+•被调用的方法：list 方法
+•核心代码：获取所有代码记录
+
+3. **数据库访问层**
+•数据访问层：CodeRecordMapper 接口
+•执行的操作：调用 selectList 方法查询 code_record 表中的所有记录
+
+## 8. 获取所有练习
+
+**Postman 效果图：**
+
+**URL：** http://localhost:8080/exercise/list
+
+**处理逻辑：**
+1. **控制层接收请求**
+•控制层：ExerciseController.java
+•接收请求的方法：list 方法，位于第22-25行
+•代码：
+```java
+@GetMapping("/exercise/list")
+public Result<List<Exercise>> list() {
+    return Result.success(exerciseService.listExercises());
+}
+```
+
+2. **服务层处理逻辑**
+•服务层：ExerciseService.java
+•被调用的方法：listExercises 方法
+•核心代码：获取所有练习
+
+3. **数据库访问层**
+•数据访问层：ExerciseMapper 接口
+•执行的操作：调用 selectList 方法查询 exercise 表中的所有记录
+
+## 9. 测试接口
+
+**Postman 效果图：**
+
+**URL：** http://localhost:8080/hello
+
+**处理逻辑：**
+1. **控制层接收请求**
+•控制层：HelloController.java
+•接收请求的方法：hello 方法，位于第18-21行
+•代码：
+```java
+@GetMapping("/hello")
+public Result<String> hello() {
+    return Result.success(demoService.getWelcomeMessage());
+}
+```
+
+2. **服务层处理逻辑**
+•服务层：DemoService.java
+•被调用的方法：getWelcomeMessage 方法
+•核心代码：获取欢迎消息
+
+## 10. 生成学习档案
+
+**Postman 效果图：**
+
+**URL：** http://localhost:8080/profile/generate?userId=1
+
+**处理逻辑：**
+1. **控制层接收请求**
+•控制层：LearningProfileController.java
+•接收请求的方法：generate 方法，位于第19-22行
+•代码：
+```java
+@GetMapping("/profile/generate")
+public Result<LearningProfile> generate(@RequestParam Long userId) {
+    return Result.success(profileService.generateProfile(userId));
+}
+```
+
+2. **服务层处理逻辑**
+•服务层：LearningProfileService.java
+•被调用的方法：generateProfile 方法
+•核心代码：生成用户学习档案
+
+3. **数据库访问层**
+•数据访问层：LearningProfileMapper 接口
+•执行的操作：查询和生成学习档案数据
+
+## 11. 生成学习档案1
+
+**Postman 效果图：**
+
+**URL：** http://localhost:8080/profile/generate1?userId=1
+
+**处理逻辑：**
+1. **控制层接收请求**
+•控制层：LearningProfileController.java
+•接收请求的方法：generate1 方法，位于第25-28行
+•代码：
+```java
+@GetMapping("/profile/generate1")
+public Result<LearningProfile> generate1(@RequestParam Long userId) {
+    return Result.success(profileService.generateProfile1(userId));
+}
+```
+
+2. **服务层处理逻辑**
+•服务层：LearningProfileService.java
+•被调用的方法：generateProfile1 方法
+•核心代码：生成用户学习档案1
+
+3. **数据库访问层**
+•数据访问层：LearningProfileMapper 接口
+•执行的操作：查询和生成学习档案数据
+
+## 12. 获取AI使用频率
+
+**Postman 效果图：**
+
+**URL：** http://localhost:8080/profile/ai-frequency?userId=1
+
+**处理逻辑：**
+1. **控制层接收请求**
+•控制层：LearningProfileController.java
+•接收请求的方法：aiFrequency 方法，位于第31-34行
+•代码：
+```java
+@GetMapping("/profile/ai-frequency")
+public Result<LearningProfileService.AiFrequencyResult> aiFrequency(@RequestParam Long userId) {
+    return Result.success(profileService.aiFrequencyInWeek(userId));
+}
+```
+
+2. **服务层处理逻辑**
+•服务层：LearningProfileService.java
+•被调用的方法：aiFrequencyInWeek 方法
+•核心代码：计算用户一周内的AI使用频率
+
+3. **数据库访问层**
+•数据访问层：AiRecordMapper 接口
+•执行的操作：查询用户的AI使用记录
+
+## 13. 获取练习次数
+
+**Postman 效果图：**
+
+**URL：** http://localhost:8080/profile/exercise-count?userId=1
+
+**处理逻辑：**
+1. **控制层接收请求**
+•控制层：LearningProfileController.java
+•接收请求的方法：exerciseCount 方法，位于第37-40行
+•代码：
+```java
+@GetMapping("/profile/exercise-count")
+public Result<LearningProfileService.ExerciseCountResult> exerciseCount(@RequestParam Long userId) {
+    return Result.success(profileService.exerciseCount(userId));
+}
+```
+
+2. **服务层处理逻辑**
+•服务层：LearningProfileService.java
+•被调用的方法：exerciseCount 方法
+•核心代码：计算用户的练习次数
+
+3. **数据库访问层**
+•数据访问层：SubmissionMapper 接口
+•执行的操作：查询用户的练习提交记录
+
+## 14. 提交代码
+
+**Postman 效果图：**
+
+**URL：** http://localhost:8080/submission/submit
+**请求体：**
+```json
+{
+  "userId": 1,
+  "exerciseId": 1,
+  "code": "public class Test { public static void main(String[] args) { System.out.println(\"Hello\"); } }",
+  "language": "java"
+}
+```
+
+**处理逻辑：**
+1. **控制层接收请求**
+•控制层：SubmissionController.java
+•接收请求的方法：submit 方法，位于第21-25行
+•代码：
+```java
+@PostMapping("/submission/submit")
+public Result<String> submit(@RequestBody Submission submission) {
+    submissionService.submitCode(submission);
+    return Result.success("提交成功");
+}
+```
+
+2. **服务层处理逻辑**
+•服务层：SubmissionService.java
+•被调用的方法：submitCode 方法
+•核心代码：提交代码并保存到数据库
+
+3. **数据库访问层**
+•数据访问层：SubmissionMapper 接口
+•执行的操作：调用 insert 方法将记录插入到 submission 表中
+
+## 15. 获取班级统计信息
+
+**Postman 效果图：**
+
+**URL：** http://localhost:8080/teacher/class/statistics
+
+**处理逻辑：**
+1. **控制层接收请求**
+•控制层：TeacherAnalyticsController.java
+•接收请求的方法：getClassStatistics 方法，位于第20-24行
+•代码：
+```java
+@GetMapping("/teacher/class/statistics")
+public Result<ClassStatisticsVO> getClassStatistics() {
+    ClassStatisticsVO vo = teacherAnalyticsService.getClassStatistics();
+    return Result.success(vo);
+}
+```
+
+2. **服务层处理逻辑**
+•服务层：TeacherAnalyticsService.java
+•被调用的方法：getClassStatistics 方法
+•核心代码：获取班级统计信息
+
+3. **数据库访问层**
+•数据访问层：相关Mapper接口
+•执行的操作：查询班级相关数据
+
+## 16. 添加用户
+
+**Postman 效果图：**
+
+**URL：** http://localhost:8080/user/add
+
+**处理逻辑：**
+1. **控制层接收请求**
+•控制层：UserController.java
+•接收请求的方法：addUser 方法，位于第19-27行
+•代码：
+```java
+@GetMapping("/user/add")
+public Result<String> addUser() {
+    User user = new User();
+    user.setUsername("student1");
+    user.setPassword("123456");
+    user.setRole("student");
+    userService.save(user);
+    return Result.success("用户添加成功", null);
+}
+```
+
+2. **服务层处理逻辑**
+•服务层：UserService.java
+•被调用的方法：save 方法
+•核心代码：保存用户到数据库
+
+3. **数据库访问层**
+•数据访问层：UserMapper 接口
+•执行的操作：调用 insert 方法将记录插入到 user 表中
+
+## 17. 删除用户
+
+**Postman 效果图：**
+
+**URL：** http://localhost:8080/user/delete?id=1
+
+**处理逻辑：**
+1. **控制层接收请求**
+•控制层：UserController.java
+•接收请求的方法：delete 方法，位于第29-33行
+•代码：
+```java
+@GetMapping("/user/delete")
+public Result<String> delete(@RequestParam long id) {
+    userService.removeById(id);
+    return Result.success("用户删除成功", null);
+}
+```
+
+2. **服务层处理逻辑**
+•服务层：UserService.java
+•被调用的方法：removeById 方法
+•核心代码：根据ID删除用户
+
+3. **数据库访问层**
+•数据访问层：UserMapper 接口
+•执行的操作：调用 deleteById 方法删除 user 表中的记录
+
+## 18. 更新用户
+
+**Postman 效果图：**
+
+**URL：** http://localhost:8080/user/update
+**请求体：**
+```json
+{
+  "id": 1,
+  "username": "student1",
+  "password": "123456",
+  "role": "student"
+}
+```
+
+**处理逻辑：**
+1. **控制层接收请求**
+•控制层：UserController.java
+•接收请求的方法：update 方法，位于第35-39行
+•代码：
+```java
+@GetMapping("/user/update")
+public Result<String> update(@RequestBody User user) {
+    userService.updateById(user);
+    return Result.success("用户更新成功", null);
+}
+```
+
+2. **服务层处理逻辑**
+•服务层：UserService.java
+•被调用的方法：updateById 方法
+•核心代码：根据ID更新用户
+
+3. **数据库访问层**
+•数据访问层：UserMapper 接口
+•执行的操作：调用 updateById 方法更新 user 表中的记录
+
+## 19. 根据ID获取用户
+
+**Postman 效果图：**
+
+**URL：** http://localhost:8080/user/getById?id=1
+
+**处理逻辑：**
+1. **控制层接收请求**
+•控制层：UserController.java
+•接收请求的方法：getById 方法，位于第41-45行
+•代码：
+```java
+@GetMapping("/user/getById")
+public Result<User> getById(@RequestParam long id) {
+    User user = userService.getById(id);
+    return Result.success("查询成功", user);
+}
+```
+
+2. **服务层处理逻辑**
+•服务层：UserService.java
+•被调用的方法：getById 方法
+•核心代码：根据ID获取用户
+
+3. **数据库访问层**
+•数据访问层：UserMapper 接口
+•执行的操作：调用 selectById 方法查询 user 表中的记录
+
+## 20. 获取所有用户
+
+**Postman 效果图：**
+
+**URL：** http://localhost:8080/user/list
+
+**处理逻辑：**
+1. **控制层接收请求**
+•控制层：UserController.java
+•接收请求的方法：list 方法，位于第47-51行
+•代码：
+```java
+@GetMapping("/user/list")
+public Result<List<User>> list() {
+    List<User> userList = userService.list();
+    return Result.success("查询成功", userList);
+}
+```
+
+2. **服务层处理逻辑**
+•服务层：UserService.java
+•被调用的方法：list 方法
+•核心代码：获取所有用户
+
+3. **数据库访问层**
+•数据访问层：UserMapper 接口
+•执行的操作：调用 selectList 方法查询 user 表中的所有记录
